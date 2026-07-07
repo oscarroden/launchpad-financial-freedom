@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Launchpad | Financial Freedom Planner</title>
+  <style>
+    :root {
+      --text: #172033;
+      --muted: #627089;
+      --line: rgba(23, 32, 51, 0.12);
+      --card: rgba(255, 255, 255, 0.74);
+      --card-strong: rgba(255, 255, 255, 0.92);
+      --primary: #5b6cff;
+      --primary-2: #16a6a1;
+      --violet: #8b5cf6;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --shadow: 0 24px 80px rgba(31, 41, 55, 0.14);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 5% 0%, rgba(91,108,255,0.24), transparent 32rem),
+        radial-gradient(circle at 90% 10%, rgba(22,166,161,0.24), transparent 30rem),
+        linear-gradient(180deg, #f8fbff 0%, #f5f7ff 42%, #f9fbff 100%);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .glass {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .shell { width: min(1180px, calc(100% - 38px)); margin: 0 auto; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px 0 62px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 92px auto auto 50%;
+      width: 720px;
+      height: 720px;
+      transform: translateX(-12%);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(91,108,255,0.18), rgba(22,166,161,0.12), rgba(139,92,246,0.14));
+      filter: blur(16px);
+      z-index: -1;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0 54px;
+    }
+
+    .brand { display: inline-flex; gap: 10px; align-items: center; font-weight: 850; letter-spacing: -0.03em; font-size: 21px; }
+    .brandBadge {
+      width: 38px; height: 38px; border-radius: 14px;
+      display: grid; place-items: center;
+      color: white; background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 14px 34px rgba(91,108,255,0.34);
+    }
+
+    .navLinks { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .navLinks a {
+      padding: 10px 13px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 750;
+      background: rgba(255,255,255,0.48); border: 1px solid rgba(255,255,255,0.58);
+    }
+
+    .heroGrid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 34px; align-items: center; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px; color: #4351d8; background: rgba(91,108,255,0.10);
+      border: 1px solid rgba(91,108,255,0.18); padding: 9px 13px; border-radius: 999px; font-weight: 850; font-size: 13px;
+    }
+    h1 { margin: 22px 0 16px; font-size: clamp(44px, 6vw, 78px); line-height: 0.92; letter-spacing: -0.075em; max-width: 830px; }
+    .heroCopy p { margin: 0; color: var(--muted); font-size: 20px; line-height: 1.55; max-width: 650px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
+    .button {
+      border: 0; border-radius: 16px; padding: 14px 18px; font-weight: 850; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; min-height: 50px;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .primary { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 16px 36px rgba(91,108,255,0.28); }
+    .secondary { color: #29324a; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.88); }
+    .full { width: 100%; }
+
+    .scorePanel { border-radius: 34px; padding: 26px; position: relative; overflow: hidden; }
+    .scorePanel::after {
+      content: ""; position: absolute; width: 210px; height: 210px; right: -90px; top: -80px;
+      background: radial-gradient(circle, rgba(91,108,255,0.20), transparent 70%); border-radius: 999px;
+    }
+    .scoreHeader { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-weight: 850; }
+    .scoreCircle { position: relative; width: min(300px, 78vw); aspect-ratio: 1; margin: 18px auto 10px; display: grid; place-items: center; }
+    .scoreCircle svg { width: 100%; transform: rotate(-90deg); }
+    .scoreTrack { fill: none; stroke: rgba(23,32,51,0.08); stroke-width: 13; }
+    .scoreProgress { fill: none; stroke: url(#scoreGradient); stroke-width: 13; stroke-linecap: round; transition: stroke-dasharray 350ms ease; }
+    .scoreValue { position: absolute; text-align: center; }
+    .scoreValue strong { display: block; font-size: 76px; letter-spacing: -0.08em; line-height: 1; }
+    .scoreValue span { color: var(--muted); font-weight: 850; }
+    .scorePanel p { color: var(--muted); line-height: 1.55; margin: 14px 0 0; }
+
+    .section { padding: 54px 0; }
+    .muted { background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(255,255,255,0.18)); border-block: 1px solid rgba(255,255,255,0.62); }
+    .sectionTitle { max-width: 760px; margin-bottom: 24px; }
+    .sectionTitle .eyebrow { color: var(--primary); font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: 0.13em; }
+    h2 { margin: 8px 0 10px; font-size: clamp(31px, 4vw, 48px); line-height: 1.03; letter-spacing: -0.055em; }
+    .sectionTitle p { margin: 0; color: var(--muted); font-size: 18px; line-height: 1.55; }
+
+    .personas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 22px; }
+    .persona {
+      text-align: left; border: 1px solid rgba(23,32,51,0.08); background: rgba(255,255,255,0.64); border-radius: 22px; padding: 16px;
+      min-height: 124px; transition: all 160ms ease;
+    }
+    .persona:hover, .persona.active { transform: translateY(-2px); box-shadow: 0 18px 52px rgba(31,41,55,0.10); border-color: rgba(91,108,255,0.35); }
+    .persona.active { background: linear-gradient(135deg, rgba(91,108,255,0.12), rgba(22,166,161,0.10)); }
+    .persona span { display: block; font-weight: 900; margin-bottom: 8px; }
+    .persona p { margin: 0; color: var(--muted); line-height: 1.4; font-size: 13px; }
+
+    .plannerGrid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 20px; align-items: start; }
+    .panel { border-radius: var(--radius); padding: 22px; }
+    .panel h3 { margin: 0 0 16px; display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: -0.02em; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field span { font-size: 12px; color: var(--muted); font-weight: 850; }
+    .field small { color: #8792a6; font-size: 11px; line-height: 1.25; }
+    .inputShell {
+      display: flex; align-items: center; gap: 7px; min-height: 44px; border-radius: 15px;
+      background: rgba(255,255,255,0.72); border: 1px solid rgba(23,32,51,0.10); padding: 0 11px;
+    }
+    .inputShell em, .inputShell strong { font-style: normal; color: #7b8498; font-weight: 850; }
+    input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-weight: 850; min-width: 0; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-bottom: 16px; }
+    .statCard { border-radius: 22px; padding: 17px; display: grid; grid-template-columns: 42px 1fr; gap: 13px; align-items: start; }
+    .iconBox { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 15px; background: linear-gradient(135deg, rgba(91,108,255,0.13), rgba(22,166,161,0.12)); }
+    .statCard span { color: var(--muted); display: block; font-size: 12px; font-weight: 850; }
+    .statCard strong { display: block; margin: 4px 0; font-size: 24px; letter-spacing: -0.04em; }
+    .statCard p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .recommendation { border-radius: 26px; padding: 22px; margin-bottom: 16px; }
+    .pill { display: inline-flex; gap: 8px; align-items: center; padding: 8px 11px; border-radius: 999px; background: rgba(91,108,255,0.10); color: #4553dc; font-weight: 900; font-size: 12px; }
+    .recommendation h3 { margin: 13px 0 8px; font-size: 22px; line-height: 1.2; letter-spacing: -0.03em; }
+    .recommendation p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+    .chartCard { border-radius: var(--radius); padding: 18px; min-height: 346px; overflow: hidden; }
+    .chartHeader { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .chartHeader h3 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+    .chartHeader span { color: var(--muted); font-size: 12px; font-weight: 850; text-align: right; }
+    .chart { width: 100%; height: 270px; display: block; overflow: visible; }
+    .axisLabel { fill: #8792a6; font-size: 11px; font-weight: 700; }
+    .gridLine { stroke: rgba(23,32,51,0.09); stroke-dasharray: 3 4; }
+
+    .scenarioCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .scenarioCard { border-radius: var(--radius); padding: 22px; }
+    .scenarioCard h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.03em; }
+    .scenarioCard p { color: var(--muted); margin: 0 0 18px; line-height: 1.55; }
+    .allocationList { display: grid; gap: 10px; }
+    .allocationList span { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: rgba(255,255,255,0.58); border: 1px solid rgba(23,32,51,0.06); padding: 12px; border-radius: 15px; color: var(--muted); }
+    .allocationList strong { color: var(--text); white-space: nowrap; }
+    .chartGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+    .lessonGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .lesson { border-radius: var(--radius); padding: 22px; min-height: 230px; }
+    .lesson .lessonIcon { font-size: 31px; }
+    .lesson h3 { margin: 18px 0 9px; font-size: 21px; letter-spacing: -0.03em; }
+    .lesson p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+    .coachGrid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 18px; align-items: stretch; }
+    .coachCard, .promptBox { border-radius: var(--radius); padding: 24px; }
+    .coachIcon { width: 66px; height: 66px; border-radius: 24px; display: grid; place-items: center; font-size: 32px; background: linear-gradient(135deg, rgba(91,108,255,0.13), rgba(139,92,246,0.12)); }
+    .coachCard h3 { margin: 20px 0 10px; font-size: 27px; letter-spacing: -0.04em; }
+    .coachCard p { color: var(--muted); line-height: 1.6; margin: 0 0 20px; }
+    textarea.promptText {
+      width: 100%; height: 410px; resize: vertical; border: 0; outline: 0; background: rgba(12,19,33,0.92); color: #e5ecff;
+      border-radius: 20px; padding: 18px; line-height: 1.55; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .copyNote { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .footer { padding: 34px 0 46px; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); align-items: center; }
+    .footer strong { color: var(--text); }
+    .footer p { margin: 5px 0 0; }
+    .footerPills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .footerPills span { padding: 8px 10px; border-radius: 999px; background: rgba(255,255,255,0.7); border: 1px solid rgba(23,32,51,0.08); font-size: 12px; font-weight: 850; }
+
+    .tooltip {
+      position: fixed; pointer-events: none; transform: translate(-50%, calc(-100% - 12px));
+      background: rgba(15,23,42,0.96); color: white; padding: 9px 11px; border-radius: 12px; font-size: 12px; line-height: 1.35;
+      box-shadow: 0 18px 46px rgba(15,23,42,0.22); opacity: 0; transition: opacity 120ms ease; z-index: 100;
+      max-width: 240px;
+    }
+    .tooltip.show { opacity: 1; }
+
+    @media (max-width: 980px) {
+      .heroGrid, .plannerGrid, .coachGrid { grid-template-columns: 1fr; }
+      .personas, .lessonGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scorePanel { max-width: 620px; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      .nav { align-items: start; flex-direction: column; padding-bottom: 34px; }
+      .navLinks { justify-content: flex-start; }
+      .personas, .fields, .statGrid, .scenarioCards, .chartGrid, .lessonGrid { grid-template-columns: 1fr; }
+      .hero { padding-top: 18px; }
+      h1 { font-size: 46px; }
+      .footer { flex-direction: column; align-items: start; }
+      .footerPills { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tooltip" id="tooltip"></div>
+
+  <header class="hero">
+    <div class="shell">
+      <nav class="nav">
+        <div class="brand"><span class="brandBadge">🚀</span> Launchpad</div>
+        <div class="navLinks">
+          <a href="#planner">Planner</a>
+          <a href="#scenarios">Scenarios</a>
+          <a href="#coach">AI Coach</a>
+        </div>
+      </nav>
+
+      <div class="heroGrid">
+        <div class="heroCopy">
+          <div class="kicker">✨ Built for students, interns, and early-career adults</div>
+          <h1>Build wealth without feeling overwhelmed.</h1>
+          <p>Launchpad turns irregular income, student loans, retirement accounts, and real-life goals into a clear financial roadmap.</p>
+          <div class="actions">
+            <a class="button primary" href="#planner">Start planning →</a>
+            <a class="button secondary" href="#personas">Load sample persona</a>
+          </div>
+        </div>
+
+        <div class="scorePanel glass">
+          <div class="scoreHeader"><span>Financial Freedom Score</span><span>💸</span></div>
+          <div class="scoreCircle">
+            <svg viewBox="0 0 140 140">
+              <defs><linearGradient id="scoreGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5b6cff"/><stop offset="100%" stop-color="#16a6a1"/></linearGradient></defs>
+              <circle class="scoreTrack" cx="70" cy="70" r="58"></circle>
+              <circle class="scoreProgress" id="scoreProgress" cx="70" cy="70" r="58" stroke-dasharray="0 364"></circle>
+            </svg>
+            <div class="scoreValue"><strong id="freedomScore">0</strong><span>/100</span></div>
+          </div>
+          <p>Weighted toward student loan burden, then cash flow, emergency savings, retirement momentum, and goal feasibility.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="planner">
+      <div class="shell">
+        <div class="sectionTitle">
+          <div class="eyebrow">Step 1</div>
+          <h2>Model real life, not a perfect spreadsheet.</h2>
+          <p>Most young adults do not have perfectly stable income. Launchpad compares school-year income, summer income, debt, and future goals in one place.</p>
+        </div>
+
+        <div class="personas" id="personas"></div>
+
+        <div class="plannerGrid">
+          <div class="panel glass">
+            <h3>🧮 Your inputs</h3>
+            <div class="fields" id="fields"></div>
+          </div>
+
+          <div>
+            <div class="statGrid" id="statGrid"></div>
+            <div class="recommendation glass">
+              <div class="pill">✨ Next best dollar</div>
+              <h3 id="recommendationText">Calculating...</h3>
+              <p>Launchpad is educational, not financial advice. Use this as a planning framework and verify account rules, tax limits, and loan terms before making decisions.</p>
+            </div>
+            <div class="chartCard glass">
+              <div class="chartHeader"><h3>📈 10-year net worth path</h3><span>Balanced Launch scenario</span></div>
+              <svg class="chart" id="netWorthChart"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section muted" id="scenarios">
+      <div class="shell">
+        <div class="sectionTitle">
+          <div class="eyebrow">Step 2</div>
+          <h2>Compare tradeoffs before you commit.</h2>
+          <p>The tool does not pretend there is one perfect path. It compares debt payoff, investing, emergency savings, and personal goals side by side.</p>
+        </div>
+        <div class="scenarioCards" id="scenarioCards"></div>
+        <div class="chartGrid">
+          <div class="chartCard glass"><div class="chartHeader"><h3>🏦 Student loan balance</h3><span>Balanced scenario</span></div><svg class="chart" id="loanChart"></svg></div>
+          <div class="chartCard glass"><div class="chartHeader"><h3>🛡️ Emergency fund progress</h3><span>Target: 3 months</span></div><svg class="chart" id="emergencyChart"></svg></div>
+          <div class="chartCard glass"><div class="chartHeader"><h3>💵 Monthly cash flow waterfall</h3><span>Average month</span></div><svg class="chart" id="cashflowChart"></svg></div>
+          <div class="chartCard glass"><div class="chartHeader"><h3>💼 Scenario comparison</h3><span>10-year projected net worth</span></div><svg class="chart" id="scenarioChart"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="sectionTitle">
+          <div class="eyebrow">Step 3</div>
+          <h2>Learn the adult-money concepts nobody explains clearly.</h2>
+          <p>Short cards teach the basics while the planner shows how each decision affects the bigger picture.</p>
+        </div>
+        <div class="lessonGrid">
+          <div class="lesson glass"><div class="lessonIcon">🎓</div><h3>Roth IRA</h3><p>A retirement account funded with after-tax dollars. Young adults often like it because long-term qualified growth can be tax-free, but eligibility and contribution rules depend on the tax year.</p></div>
+          <div class="lesson glass"><div class="lessonIcon">💼</div><h3>401(k) Match</h3><p>If an employer contributes money when you contribute, the match can be one of the highest-impact first steps. Launchpad flags when this might deserve priority.</p></div>
+          <div class="lesson glass"><div class="lessonIcon">🏦</div><h3>Student Loan Strategy</h3><p>Higher-interest loans can compete with investing for your next dollar. The best path depends on APR, required payments, emergency savings, and risk tolerance.</p></div>
+          <div class="lesson glass"><div class="lessonIcon">🏠</div><h3>Big Life Goals</h3><p>Saving for a car, house, travel, or grad school becomes easier when the goal is translated into a monthly number and compared against real cash flow.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="coach">
+      <div class="shell">
+        <div class="sectionTitle">
+          <div class="eyebrow">Step 4</div>
+          <h2>Generate an AI financial roadmap.</h2>
+          <p>Launchpad summarizes the numbers into a structured Claude prompt, so a user can get an encouraging, personalized roadmap without exposing bank logins or sensitive data.</p>
+        </div>
+        <div class="coachGrid">
+          <div class="coachCard glass">
+            <div class="coachIcon">🧠</div>
+            <h3>AI Financial Coach</h3>
+            <p>This version works without a backend. It creates a high-quality prompt that users can paste into Claude. A future version could allow users to connect their own API key.</p>
+            <button class="button primary full" id="copyPrompt">📋 Copy Claude prompt</button>
+            <p class="copyNote">If your browser blocks copying from a local file, click inside the prompt box and press Ctrl+A, then Ctrl+C.</p>
+          </div>
+          <div class="promptBox glass">
+            <textarea class="promptText" id="promptText" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <div><strong>Launchpad</strong><p>Educational planning tool only. Not financial, tax, legal, or investment advice.</p></div>
+    <div class="footerPills"><span>✓ No install</span><span>✓ Scenario Modeling</span><span>✓ Claude Prompt Generator</span></div>
+  </footer>
+
+  <script>
+    const PERSONAS = {
+      student: { label: 'College Student', description: 'Lower school-year income, higher summer internship income, early money goals.', values: { age: 20, schoolIncome: 850, summerIncome: 4200, schoolExpenses: 1350, summerExpenses: 1900, savings: 1800, investments: 350, loanBalance: 16500, loanRate: 5.1, loanPayment: 100, retirementMonthly: 25, employerMatch: 0, goalName: 'Study abroad fund', goalTarget: 3500, goalMonths: 14 } },
+      intern: { label: 'Summer Intern', description: 'Temporary cash spike, big decisions about what to do with extra income.', values: { age: 21, schoolIncome: 650, summerIncome: 5600, schoolExpenses: 1250, summerExpenses: 2100, savings: 2500, investments: 700, loanBalance: 12000, loanRate: 4.8, loanPayment: 125, retirementMonthly: 75, employerMatch: 3, goalName: 'Used car down payment', goalTarget: 6000, goalMonths: 18 } },
+      grad: { label: 'Recent Grad With Loans', description: 'Full-time income, student loans, and first retirement decisions.', values: { age: 23, schoolIncome: 4100, summerIncome: 4100, schoolExpenses: 2650, summerExpenses: 2650, savings: 5200, investments: 2200, loanBalance: 34500, loanRate: 5.6, loanPayment: 360, retirementMonthly: 250, employerMatch: 4, goalName: 'Apartment emergency cushion', goalTarget: 8000, goalMonths: 20 } },
+      house: { label: 'Saving for a House', description: 'Stable income, debt tradeoffs, and a major savings goal.', values: { age: 25, schoolIncome: 5900, summerIncome: 5900, schoolExpenses: 3400, summerExpenses: 3400, savings: 14500, investments: 9800, loanBalance: 28000, loanRate: 4.9, loanPayment: 325, retirementMonthly: 500, employerMatch: 5, goalName: 'House down payment', goalTarget: 45000, goalMonths: 36 } }
+    };
+
+    const fieldDefs = [
+      ['age','Age','',''], ['schoolIncome','School-year income','$','Monthly income during classes'], ['summerIncome','Summer/internship income','$','Monthly income during summer'],
+      ['schoolExpenses','School-year expenses','$',''], ['summerExpenses','Summer expenses','$',''], ['savings','Savings','$',''], ['investments','Investments','$',''],
+      ['loanBalance','Student loans','$',''], ['loanRate','Loan APR','','%'], ['loanPayment','Minimum loan payment','$',''], ['retirementMonthly','Monthly retirement investing','$',''],
+      ['employerMatch','Employer match','','%'], ['goalName','Major goal','text',''], ['goalTarget','Goal target','$',''], ['goalMonths','Goal timeline','','mo']
+    ];
+
+    let persona = 'student';
+    let inputs = { ...PERSONAS.student.values };
+
+    const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+    const money = (value) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number.isFinite(Number(value)) ? Number(value) : 0);
+    const round = (v) => Math.round(Number.isFinite(v) ? v : 0);
+
+    function payoffMonths(balance, apr, payment) {
+      const b = Math.max(0, Number(balance));
+      if (b === 0) return 0;
+      const r = Math.max(0, Number(apr)) / 100 / 12;
+      const p = Math.max(0, Number(payment));
+      if (p <= 0) return Infinity;
+      if (r === 0) return Math.ceil(b / p);
+      if (p <= b * r) return Infinity;
+      return Math.ceil(-Math.log(1 - (b * r) / p) / Math.log(1 + r));
+    }
+
+    function projectScenario(input, allocations, years = 10) {
+      const months = years * 12;
+      const monthlyReturn = Math.pow(1.06, 1 / 12) - 1;
+      const cashReturn = Math.pow(1.02, 1 / 12) - 1;
+      const loanRate = Math.max(0, input.loanRate) / 100 / 12;
+      let loans = Math.max(0, input.loanBalance);
+      let savings = Math.max(0, input.savings);
+      let investments = Math.max(0, input.investments);
+      const points = [];
+      for (let m = 0; m <= months; m += 1) {
+        if (m % 12 === 0) points.push({ year: m/12, loans: round(loans), savings: round(savings), investments: round(investments), netWorth: round(savings + investments - loans) });
+        if (m === months) break;
+        loans = Math.max(0, loans * (1 + loanRate) - allocations.loan);
+        savings = Math.max(0, savings * (1 + cashReturn) + allocations.savings + allocations.goal);
+        investments = Math.max(0, investments * (1 + monthlyReturn) + allocations.invest);
+      }
+      return points;
+    }
+
+    function buildCalculations(input) {
+      const weightedIncome = (Number(input.schoolIncome) * 8 + Number(input.summerIncome) * 4) / 12;
+      const weightedExpenses = (Number(input.schoolExpenses) * 8 + Number(input.summerExpenses) * 4) / 12;
+      const monthlySurplus = weightedIncome - weightedExpenses - Number(input.loanPayment) - Number(input.retirementMonthly);
+      const extra = Math.max(0, monthlySurplus);
+      const annualIncome = weightedIncome * 12;
+      const debtToIncome = annualIncome > 0 ? Number(input.loanBalance) / annualIncome : 1;
+      const emergencyMonths = weightedExpenses > 0 ? Number(input.savings) / weightedExpenses : 0;
+      const goalMonthlyNeed = Number(input.goalMonths) > 0 ? Number(input.goalTarget) / Number(input.goalMonths) : Number(input.goalTarget);
+      const goalFeasibility = goalMonthlyNeed > 0 ? clamp(extra / goalMonthlyNeed, 0, 1.25) : 1;
+      const loanScore = clamp(100 - debtToIncome * 115 - Math.max(0, Number(input.loanRate) - 4) * 4, 0, 100);
+      const cashScore = clamp(50 + (monthlySurplus / Math.max(1, weightedIncome)) * 180, 0, 100);
+      const emergencyScore = clamp((emergencyMonths / 3) * 100, 0, 100);
+      const retirementScore = clamp(((Number(input.retirementMonthly) * 12) / Math.max(1, annualIncome)) * 1000 + Number(input.employerMatch) * 8, 0, 100);
+      const goalScore = clamp(goalFeasibility * 80, 0, 100);
+      const freedomScore = Math.round(loanScore * 0.35 + cashScore * 0.2 + emergencyScore * 0.15 + retirementScore * 0.15 + goalScore * 0.15);
+      const scenarios = {
+        balanced: { name: 'Balanced Launch', description: 'Protect cash flow while splitting extra dollars across loans, investing, and goals.', loan: Number(input.loanPayment) + extra * 0.25, invest: Number(input.retirementMonthly) + extra * 0.25, savings: extra * 0.35, goal: extra * 0.15 },
+        debt: { name: 'Debt Crusher', description: 'Prioritize paying down student loans faster while still saving and investing lightly.', loan: Number(input.loanPayment) + extra * 0.65, invest: Number(input.retirementMonthly) + extra * 0.1, savings: extra * 0.2, goal: extra * 0.05 },
+        growth: { name: 'Future Builder', description: 'Maximize long-term investing while maintaining minimum loan payments and goal progress.', loan: Number(input.loanPayment) + extra * 0.15, invest: Number(input.retirementMonthly) + extra * 0.5, savings: extra * 0.2, goal: extra * 0.15 }
+      };
+      const scenarioSummary = Object.values(scenarios).map(s => ({ name: s.name, netWorth10: projectScenario(input, s, 10).at(-1).netWorth, payoffMonths: payoffMonths(Number(input.loanBalance), Number(input.loanRate), s.loan) }));
+      const cashFlow = [{ name: 'Income', value: round(weightedIncome) }, { name: 'Expenses', value: -round(weightedExpenses) }, { name: 'Loan Min.', value: -round(Number(input.loanPayment)) }, { name: 'Retirement', value: -round(Number(input.retirementMonthly)) }, { name: 'Leftover', value: round(monthlySurplus) }];
+      const emergencyProgress = Array.from({ length: 13 }, (_, i) => {
+        const monthlySaving = Math.max(0, scenarios.balanced.savings + scenarios.balanced.goal * 0.25);
+        const saved = Number(input.savings) + monthlySaving * i;
+        return { month: i, monthsCovered: weightedExpenses > 0 ? saved / weightedExpenses : 0, target: 3 };
+      });
+      return { weightedIncome, weightedExpenses, monthlySurplus, annualIncome, debtToIncome, emergencyMonths, goalMonthlyNeed, freedomScore, scenarios, payoff: payoffMonths(Number(input.loanBalance), Number(input.loanRate), scenarios.balanced.loan), scenarioSummary, cashFlow, emergencyProgress, balancedProjection: projectScenario(input, scenarios.balanced, 10) };
+    }
+
+    function buildPrompt(input, calc) {
+      const payoffText = Number.isFinite(calc.payoff) ? `${Math.ceil(calc.payoff / 12)} years` : 'not currently on track with the modeled payment';
+      return `You are my AI financial coach. Create an educational, realistic 12-month financial roadmap for a young adult trying to build financial independence without feeling overwhelmed.\n\nMy profile:\n- Age: ${input.age}\n- School-year monthly income: ${money(input.schoolIncome)}\n- Summer/internship monthly income: ${money(input.summerIncome)}\n- School-year monthly expenses: ${money(input.schoolExpenses)}\n- Summer monthly expenses: ${money(input.summerExpenses)}\n- Current savings: ${money(input.savings)}\n- Current investments: ${money(input.investments)}\n- Student loan balance: ${money(input.loanBalance)} at ${input.loanRate}% APR\n- Minimum monthly loan payment: ${money(input.loanPayment)}\n- Current monthly retirement investing: ${money(input.retirementMonthly)}\n- Employer 401(k) match, if applicable: ${input.employerMatch}%\n- Major goal: ${input.goalName}, target ${money(input.goalTarget)} in ${input.goalMonths} months\n\nLaunchpad summary:\n- Financial Freedom Score: ${calc.freedomScore}/100\n- Average monthly income: ${money(calc.weightedIncome)}\n- Average monthly expenses: ${money(calc.weightedExpenses)}\n- Modeled monthly surplus after loans and retirement: ${money(calc.monthlySurplus)}\n- Emergency fund coverage: ${calc.emergencyMonths.toFixed(1)} months\n- Balanced loan payoff estimate: ${payoffText}\n\nPlease give me:\n1. A plain-English diagnosis of my current situation\n2. A 30-day action plan\n3. A 6-month plan\n4. A 12-month plan\n5. A recommended split for my next extra dollar among emergency savings, student loans, retirement/investing, and my major goal\n6. A beginner-friendly explanation of any financial concepts I need to understand\n7. Questions I should answer before making major financial decisions\n\nUse an encouraging tone. Do not present this as formal financial advice.`;
+    }
+
+    function renderPersonas() {
+      const container = document.getElementById('personas');
+      container.innerHTML = Object.entries(PERSONAS).map(([key, item]) => `<button class="persona ${persona === key ? 'active' : ''}" data-persona="${key}"><span>${item.label}</span><p>${item.description}</p></button>`).join('');
+      container.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { persona = btn.dataset.persona; inputs = { ...PERSONAS[persona].values }; render(); }));
+    }
+
+    function renderFields() {
+      const container = document.getElementById('fields');
+      container.innerHTML = fieldDefs.map(([key, label, prefix, helper]) => {
+        if (prefix === 'text') return `<label class="field full"><span>${label}</span><div class="inputShell"><input type="text" data-field="${key}" value="${escapeHtml(inputs[key])}"></div></label>`;
+        const suffix = helper === '%' || helper === 'mo' ? helper : '';
+        const help = helper && helper !== '%' && helper !== 'mo' ? `<small>${helper}</small>` : '';
+        return `<label class="field"><span>${label}</span><div class="inputShell">${prefix ? `<em>${prefix}</em>` : ''}<input type="number" min="0" step="any" data-field="${key}" value="${inputs[key]}">${suffix ? `<strong>${suffix}</strong>` : ''}</div>${help}</label>`;
+      }).join('');
+      container.querySelectorAll('input').forEach(el => el.addEventListener('input', () => { const key = el.dataset.field; inputs[key] = el.type === 'number' ? Number(el.value) : el.value; updateDynamic(); }));
+    }
+
+    function escapeHtml(value) { return String(value).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+
+    function updateDynamic() {
+      const calc = buildCalculations(inputs);
+      document.getElementById('freedomScore').textContent = calc.freedomScore;
+      document.getElementById('scoreProgress').setAttribute('stroke-dasharray', `${(calc.freedomScore / 100) * 364} 364`);
+      const payoffLabel = Number.isFinite(calc.payoff) ? `${Math.floor(calc.payoff / 12)}y ${calc.payoff % 12}m` : 'Needs higher payment';
+      const stats = [
+        ['💳','Average monthly surplus', money(calc.monthlySurplus), 'After expenses, loan minimums, and retirement investing'],
+        ['🛡️','Emergency coverage', `${calc.emergencyMonths.toFixed(1)} mo`, 'Based on average monthly expenses'],
+        ['🏦','Balanced loan payoff', payoffLabel, 'Using the Balanced Launch scenario'],
+        ['🎯','Goal monthly need', money(calc.goalMonthlyNeed), `To fund ${inputs.goalName}`]
+      ];
+      document.getElementById('statGrid').innerHTML = stats.map(s => `<div class="statCard glass"><div class="iconBox">${s[0]}</div><div><span>${s[1]}</span><strong>${s[2]}</strong><p>${s[3]}</p></div></div>`).join('');
+      document.getElementById('recommendationText').textContent = recommendation(inputs, calc);
+      renderScenarioCards(calc);
+      document.getElementById('promptText').value = buildPrompt(inputs, calc);
+      drawLineAreaChart('netWorthChart', calc.balancedProjection, 'year', 'netWorth', { line: '#5b6cff', fill: 'rgba(91,108,255,0.22)', formatter: money, ySuffix: 'k' });
+      drawLineChart('loanChart', calc.balancedProjection, 'year', 'loans', { line: '#16a6a1', formatter: money, ySuffix: 'k' });
+      drawEmergencyChart('emergencyChart', calc.emergencyProgress);
+      drawBarChart('cashflowChart', calc.cashFlow, { formatter: money, positive: '#5b6cff', negative: '#f59e0b' });
+      drawBarChart('scenarioChart', calc.scenarioSummary.map(d => ({ name: d.name.replace(' ', '\n'), value: d.netWorth10 })), { formatter: money, positive: '#8b5cf6', negative: '#ef4444' });
+    }
+
+    function recommendation(input, calc) {
+      if (calc.monthlySurplus < 0) return 'Stabilize monthly cash flow first. Your modeled average month is negative, so focus on reducing fixed expenses, increasing school-year income, or lowering required payments before adding new goals.';
+      if (calc.emergencyMonths < 1) return 'Your next best dollar should probably go toward a starter emergency fund. Even one month of expenses can prevent a small surprise from becoming high-interest debt.';
+      if (Number(input.employerMatch) > 0 && Number(input.retirementMonthly) < calc.weightedIncome * 0.04) return 'Check whether you are capturing your full employer match. Matching dollars are one of the clearest early-career wealth builders.';
+      if (Number(input.loanRate) >= 6) return 'Your loans have a meaningful interest rate, so your next extra dollar may be powerful as an additional loan payment after minimums and emergency savings are covered.';
+      return 'Your next best dollar can be split: keep building your emergency fund, stay current on loans, and begin investing consistently so compound growth has time to work.';
+    }
+
+    function renderScenarioCards(calc) {
+      document.getElementById('scenarioCards').innerHTML = Object.values(calc.scenarios).map(s => `<div class="scenarioCard glass"><h3>${s.name}</h3><p>${s.description}</p><div class="allocationList"><span>🏦 Loans <strong>${money(s.loan)}/mo</strong></span><span>📈 Invest <strong>${money(s.invest)}/mo</strong></span><span>🐷 Save/goals <strong>${money(s.savings + s.goal)}/mo</strong></span></div></div>`).join('');
+    }
+
+    function dims(svgId) {
+      const svg = document.getElementById(svgId);
+      const box = svg.getBoundingClientRect();
+      return { svg, w: Math.max(320, box.width), h: Math.max(240, box.height), m: { top: 18, right: 18, bottom: 44, left: 58 } };
+    }
+
+    function scales(data, xKey, yKey, d) {
+      const xMin = Math.min(...data.map(p => p[xKey])); const xMax = Math.max(...data.map(p => p[xKey]));
+      let yMin = Math.min(0, ...data.map(p => p[yKey])); let yMax = Math.max(1, ...data.map(p => p[yKey]));
+      if (yMin === yMax) yMax += 1;
+      const ix = d.w - d.m.left - d.m.right; const iy = d.h - d.m.top - d.m.bottom;
+      return { x: v => d.m.left + ((v - xMin) / Math.max(1, xMax - xMin)) * ix, y: v => d.m.top + (1 - ((v - yMin) / (yMax - yMin))) * iy, yMin, yMax, ix, iy };
+    }
+
+    function drawAxes(d, s, labels) {
+      let out = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = d.m.top + i * s.iy / 4;
+        const value = s.yMax - i * (s.yMax - s.yMin) / 4;
+        out += `<line class="gridLine" x1="${d.m.left}" y1="${y}" x2="${d.w - d.m.right}" y2="${y}"/><text class="axisLabel" x="${d.m.left - 8}" y="${y + 4}" text-anchor="end">${formatAxis(value)}</text>`;
+      }
+      labels.forEach(l => out += `<text class="axisLabel" x="${l.x}" y="${d.h - 14}" text-anchor="middle">${l.text}</text>`);
+      return out;
+    }
+
+    function formatAxis(v) {
+      const abs = Math.abs(v);
+      if (abs >= 1000) return `${v < 0 ? '-' : ''}$${Math.round(abs/1000)}k`;
+      return `${Math.round(v)}`;
+    }
+
+    function drawLineAreaChart(svgId, data, xKey, yKey, opts) {
+      const d = dims(svgId); const s = scales(data, xKey, yKey, d);
+      const points = data.map(p => `${s.x(p[xKey])},${s.y(p[yKey])}`).join(' ');
+      const area = `${d.m.left},${s.y(0)} ${points} ${d.w - d.m.right},${s.y(0)}`;
+      const labels = data.filter((_,i) => i % 2 === 0).map(p => ({ x: s.x(p[xKey]), text: `Y${p[xKey]}` }));
+      d.svg.innerHTML = drawAxes(d, s, labels) + `<polygon points="${area}" fill="${opts.fill}"/><polyline points="${points}" fill="none" stroke="${opts.line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + hoverDots(data, xKey, yKey, s, opts.formatter);
+      attachTooltip(d.svg);
+    }
+
+    function drawLineChart(svgId, data, xKey, yKey, opts) {
+      const d = dims(svgId); const s = scales(data, xKey, yKey, d);
+      const points = data.map(p => `${s.x(p[xKey])},${s.y(p[yKey])}`).join(' ');
+      const labels = data.filter((_,i) => i % 2 === 0).map(p => ({ x: s.x(p[xKey]), text: `Y${p[xKey]}` }));
+      d.svg.innerHTML = drawAxes(d, s, labels) + `<polyline points="${points}" fill="none" stroke="${opts.line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + hoverDots(data, xKey, yKey, s, opts.formatter);
+      attachTooltip(d.svg);
+    }
+
+    function drawEmergencyChart(svgId, data) {
+      const d = dims(svgId); const maxVal = Math.max(3.2, ...data.map(p => p.monthsCovered));
+      const s = { ix: d.w - d.m.left - d.m.right, iy: d.h - d.m.top - d.m.bottom, yMin: 0, yMax: maxVal, x: v => d.m.left + (v / 12) * (d.w - d.m.left - d.m.right), y: v => d.m.top + (1 - v / maxVal) * (d.h - d.m.top - d.m.bottom) };
+      const points = data.map(p => `${s.x(p.month)},${s.y(p.monthsCovered)}`).join(' ');
+      const area = `${d.m.left},${s.y(0)} ${points} ${d.w - d.m.right},${s.y(0)}`;
+      const targetY = s.y(3);
+      const labels = [0,3,6,9,12].map(m => ({ x: s.x(m), text: m === 0 ? 'Now' : `${m}m` }));
+      d.svg.innerHTML = drawAxes(d, s, labels) + `<polygon points="${area}" fill="rgba(22,166,161,0.20)"/><line x1="${d.m.left}" y1="${targetY}" x2="${d.w-d.m.right}" y2="${targetY}" stroke="#172033" stroke-dasharray="6 6" stroke-width="2" opacity="0.55"/><polyline points="${points}" fill="none" stroke="#16a6a1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + hoverDots(data, 'month', 'monthsCovered', s, v => `${v.toFixed(1)} months`);
+      attachTooltip(d.svg);
+    }
+
+    function drawBarChart(svgId, data, opts) {
+      const d = dims(svgId);
+      let yMin = Math.min(0, ...data.map(p => p.value)); let yMax = Math.max(1, ...data.map(p => p.value));
+      if (yMin === yMax) yMax += 1;
+      const chartW = d.w - d.m.left - d.m.right, chartH = d.h - d.m.top - d.m.bottom;
+      const y = v => d.m.top + (1 - ((v - yMin) / (yMax - yMin))) * chartH;
+      const zero = y(0); const barW = chartW / data.length * 0.58;
+      let out = '';
+      for (let i=0; i<=4; i++) { const yy = d.m.top + i * chartH / 4; const value = yMax - i * (yMax - yMin) / 4; out += `<line class="gridLine" x1="${d.m.left}" y1="${yy}" x2="${d.w - d.m.right}" y2="${yy}"/><text class="axisLabel" x="${d.m.left - 8}" y="${yy + 4}" text-anchor="end">${formatAxis(value)}</text>`; }
+      data.forEach((p,i) => {
+        const x = d.m.left + (i + 0.5) * chartW / data.length - barW/2; const yy = Math.min(y(p.value), zero); const h = Math.max(2, Math.abs(y(p.value)-zero));
+        const color = p.value >= 0 ? opts.positive : opts.negative;
+        out += `<rect x="${x}" y="${yy}" width="${barW}" height="${h}" rx="9" fill="${color}" data-tip="${p.name.replace('\n',' ')}: ${opts.formatter(p.value)}"/>`;
+        const lines = String(p.name).split('\n');
+        lines.forEach((line, idx) => out += `<text class="axisLabel" x="${x + barW/2}" y="${d.h - 24 + idx*13}" text-anchor="middle">${line}</text>`);
+      });
+      d.svg.innerHTML = out;
+      attachTooltip(d.svg);
+    }
+
+    function hoverDots(data, xKey, yKey, s, formatter) {
+      return data.map(p => `<circle cx="${s.x(p[xKey])}" cy="${s.y(p[yKey])}" r="7" fill="transparent" stroke="transparent" data-tip="Year/Month ${p[xKey]}: ${formatter(p[yKey])}"/>`).join('');
+    }
+
+    function attachTooltip(svg) {
+      const tip = document.getElementById('tooltip');
+      svg.querySelectorAll('[data-tip]').forEach(el => {
+        el.addEventListener('mousemove', e => { tip.textContent = el.dataset.tip; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.add('show'); });
+        el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      });
+    }
+
+    function render() { renderPersonas(); renderFields(); updateDynamic(); }
+
+    document.getElementById('copyPrompt').addEventListener('click', async () => {
+      const txt = document.getElementById('promptText');
+      try { await navigator.clipboard.writeText(txt.value); document.getElementById('copyPrompt').textContent = '✅ Copied!'; setTimeout(() => document.getElementById('copyPrompt').textContent = '📋 Copy Claude prompt', 1500); }
+      catch { txt.focus(); txt.select(); document.execCommand('copy'); document.getElementById('copyPrompt').textContent = '✅ Selected/copied'; setTimeout(() => document.getElementById('copyPrompt').textContent = '📋 Copy Claude prompt', 1500); }
+    });
+
+    window.addEventListener('resize', () => updateDynamic());
+    render();
+  </script>
+</body>
+</html>
